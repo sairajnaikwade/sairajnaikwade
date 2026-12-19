@@ -33,4 +33,4 @@
 <p align="center"><img width="100%" src="profile/activity/fish-863b03064d31.svg" alt="A fish picks up food on days without contributions."></p>
 <!-- /activity -->
 
-<sub>[X](https://x.com/NaikwadeSairaj) · [Instagram](https://instagram.com/sairaj.naikwade) · Profile inspired by [Balbir Yadav](https://github.com/Yadavbalbir/sudoengineer-resources/tree/09b22bd677559a69616f3244c65a824c75a0e529/github-profile)</sub>
+<p align="center"><sub>Profile design · Sairaj Naikwade</sub></p>
