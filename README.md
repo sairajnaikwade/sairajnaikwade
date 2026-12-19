@@ -2,7 +2,6 @@
   <img width="100%" src="profile/intro.svg" alt="Sairaj Naikwade · Software and full-stack web developer in Maharashtra, India. I build web apps, the APIs behind them, and AI tools for security teams.">
 </p>
 
-<p align="center">B.Tech in Computer Engineering · Sanjivani College of Engineering · Class of 2027</p>
 
 <p align="center">
   <a href="https://linkedin.com/in/sairaj-naikwade-08a223283"><img width="32%" src="profile/link0.svg" alt="LinkedIn"></a>
