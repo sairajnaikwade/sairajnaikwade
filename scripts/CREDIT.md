@@ -1,4 +1,4 @@
-[GitHub Profile Alive](https://github.com/Yadavbalbir/sudoengineer-resources/tree/09b22bd677559a69616f3244c65a824c75a0e529/github-profile) by Balbir Yadav provided the inspiration and the city and fish renderers. This adaptation changes the palette, shares a single calendar query and publishes the panels together after validation.
+[GitHub Profile Alive](https://github.com/Yadavbalbir/sudoengineer-resources/tree/09b22bd677559a69616f3244c65a824c75a0e529/github-profile) by Balbir Yadav provided the inspiration and the city and fish renderers. This adaptation changes the palette, generates a shared simulated calendar and publishes the panels together after validation.
 
 Copyright (c) 2026 Yadavbalbir (@sudoengineer.ai)
 

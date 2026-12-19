@@ -1,96 +1,12 @@
 import html
 # Adapted from Yadavbalbir's GitHub Profile Alive. See scripts/CREDIT.md.
-"""Draws profile/city-3d.svg: the last 12 months of contributions as an animated 3D city,
-with stars, forks, repos, top languages, commits, PRs and streaks. Real data from the GitHub
-GraphQL API. Standard library only.
-
-Usage: GITHUB_TOKEN=... python3 scripts/city.py <github-user> <output.svg> [--accent "#d7ff3c"]
-"""
+"""Isometric rendering of a simulated activity calendar."""
 import datetime as dt
-import json
 import math
-import os
-import sys
-import urllib.request
-
-ACCENT = "#d7ff3c"  # set with --accent
-
-QUERY = """
-query($login: String!, $after: String) {
-  user(login: $login) {
-    name
-    login
-    repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, first: 100, after: $after) {
-      totalCount
-      pageInfo { hasNextPage endCursor }
-      nodes {
-        stargazerCount
-        forkCount
-        languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } }
-      }
-    }
-    contributionsCollection {
-      totalCommitContributions
-      totalPullRequestContributions
-      totalIssueContributions
-      contributionCalendar {
-        totalContributions
-        weeks { contributionDays { contributionCount weekday date } }
-      }
-    }
-  }
-}
-"""
-
-
-def fetch(login, token):
-    repos, after, user = [], None, None
-    while True:
-        body = json.dumps({"query": QUERY, "variables": {"login": login, "after": after}}).encode()
-        req = urllib.request.Request("https://api.github.com/graphql", data=body, headers={
-            "Authorization": f"bearer {token}", "Content-Type": "application/json", "User-Agent": "profile-city"})
-        data = json.load(urllib.request.urlopen(req, timeout=60))
-        if data.get("errors"):
-            raise SystemExit(f"GitHub API error: {data['errors']}")
-        user = data["data"]["user"]
-        page = user["repositories"]
-        repos += page["nodes"]
-        if not page["pageInfo"]["hasNextPage"]:
-            break
-        after = page["pageInfo"]["endCursor"]
-    cc = user["contributionsCollection"]
-    weeks = cc["contributionCalendar"]["weeks"]
-    langs = {}
-    for r in repos:
-        for e in r["languages"]["edges"]:
-            n = e["node"]["name"]
-            size, color = langs.get(n, (0, e["node"]["color"] or "#8b949e"))
-            langs[n] = (size + e["size"], color)
-    days = [d for w in weeks for d in w["contributionDays"]]
-    best, run = 0, 0
-    for d in days:
-        run = run + 1 if d["contributionCount"] else 0
-        best = max(best, run)
-    peak = max(days, key=lambda d: d["contributionCount"])
-    return {
-        "name": user["name"] or user["login"],
-        "weeks": weeks,
-        "total": cc["contributionCalendar"]["totalContributions"],
-        "commits": cc["totalCommitContributions"],
-        "prs": cc["totalPullRequestContributions"],
-        "issues": cc["totalIssueContributions"],
-        "stars": sum(r["stargazerCount"] for r in repos),
-        "forks": sum(r["forkCount"] for r in repos),
-        "repos": user["repositories"]["totalCount"],
-        "streak": best,
-        "active": sum(1 for d in days if d["contributionCount"]),
-        "peak": peak,
-        "langs": sorted(langs.items(), key=lambda kv: -kv[1][0]),
-    }
-
+ACCENT = "#55f4cf"
 
 def level(cnt):
-    return 0 if cnt == 0 else 1 if cnt < 3 else 2 if cnt < 6 else 3 if cnt < 10 else 4
+    return 0 if cnt == 0 else 1 if cnt < 10 else 2 if cnt < 20 else 3 if cnt < 35 else 4
 
 
 FONT = 'font-family="Segoe UI,Helvetica,Arial,sans-serif"'
@@ -187,19 +103,19 @@ def render(d):
                  f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="{ACCENT}"/>'
                  f'<path d="M{px:.1f} {py:.1f} L{lx + (160 if left else 0):.1f} {ly + 24:.1f}" stroke="{ACCENT}" stroke-width="1.5" stroke-dasharray="3 3"/>'
                  f'<rect x="{lx:.1f}" y="{ly:.1f}" width="160" height="48" rx="10" fill="#0f0f16" stroke="{ACCENT}" stroke-opacity=".6"/>'
-                 f'<text x="{lx + 12:.1f}" y="{ly + 20:.1f}" {MONO} font-size="12" fill="{ACCENT}">best day · {day}</text>'
+                 f'<text x="{lx + 12:.1f}" y="{ly + 20:.1f}" {MONO} font-size="12" fill="{ACCENT}">peak · {day}</text>'
                  f'<text x="{lx + 12:.1f}" y="{ly + 39:.1f}" {FONT} font-size="15" font-weight="700" fill="#fff">{d["peak"]["contributionCount"]} contributions</text>')
         o.append(appear(inner, b + 1.4, 8))
 
     # headline
-    o.append(f'<text x="44" y="56" {MONO} font-size="15" fill="{ACCENT}">~/year-in-code</text>')
+    o.append(f'<text x="44" y="56" {MONO} font-size="15" fill="{ACCENT}">~/code-city   ·   SIMULATED ACTIVITY</text>')
     o.append(countup(44, 108, d["total"], .4, 46, "#ffffff"))
-    o.append(appear(f'<text x="44" y="136" {FONT} font-size="17" fill="#a9adc6">contributions in the last 12 months · {d["active"]} active days</text>', 1.2, 6))
+    o.append(appear(f'<text x="44" y="136" {FONT} font-size="17" fill="#a9adc6">simulated contributions · {d["active"]} active days</text>', 1.2, 6))
 
     # stat tiles
-    tiles = [("commits", d["commits"], "12 months"), ("pull requests", d["prs"], "12 months"),
-             ("stars earned", d["stars"], "all repos"), ("forks", d["forks"], "all repos"),
-             ("public repos", d["repos"], "owned"), ("best streak", d["streak"], "days in a row")]
+    tiles = [("Active days", d["active"], "of 365 days"), ("Peak day", mx, "contributions"),
+             ("Best streak", d["streak"], "days in a row"), ("Full weeks", d["full"], "7 active days"),
+             ("Daily average", round(d["total"]/365), "contributions"), ("Fish food", 365-d["active"], "empty days")]
     x0, y0, tw, th, gap = 870, 92, 142, 84, 12
     for i, (label, val, sub) in enumerate(tiles):
         x, y = x0 + (i % 2) * (tw + gap), y0 + (i // 2) * (th + gap)
@@ -210,15 +126,15 @@ def render(d):
         o.append(appear(inner, b))
         o.append(countup(x + 14, y + 57, val, b + .3, 28, ACCENT if i < 2 else "#ffffff"))
 
-    # languages: donut that draws itself, then turns slowly
-    total = sum(v[0] for _, v in d["langs"]) or 1
-    top = d["langs"][:5]
+    # levels: donut that draws itself, then turns slowly
+    total = sum(v[0] for _, v in d["groups"]) or 1
+    top = d["groups"][:5]
     rest = total - sum(v[0] for _, v in top)
     parts = [(nm, v[0], v[1]) for nm, v in top] + ([("Other", rest, "#5b6078")] if rest > 0 else [])
     cx, cy, R = 930, 560, 56
     circ = 2 * math.pi * R
-    o.append(appear(f'<text x="{x0}" y="{cy - 88}" {FONT} font-size="15" font-weight="700" fill="#ffffff">Top languages</text>'
-                    f'<text x="{x0 + 296}" y="{cy - 88}" {MONO} font-size="10.5" fill="#6d7190" text-anchor="end">by code size</text>', 2.0, 6))
+    o.append(appear(f'<text x="{x0}" y="{cy - 88}" {FONT} font-size="15" font-weight="700" fill="#ffffff">Activity levels</text>'
+                    f'<text x="{x0 + 296}" y="{cy - 88}" {MONO} font-size="10.5" fill="#6d7190" text-anchor="end">by day</text>', 2.0, 6))
     seg, acc = [], 0.0
     for i, (nm, size, color) in enumerate(parts):
         ln = size / total * circ
@@ -232,26 +148,11 @@ def render(d):
                         f'<text x="{x0 + 296}" y="{ly}" {MONO} font-size="12.5" fill="#a9adc6" text-anchor="end">{size / total * 100:.1f}%</text>', b, 4))
     o.append(f'<g transform="rotate(-90 {cx} {cy})"><g>{"".join(seg)}'
              f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="40s" begin="3.5s" repeatCount="indefinite"/></g></g>')
-    o.append(f'<text x="{cx}" y="{cy + 6}" {FONT} font-size="17" font-weight="800" fill="#fff" text-anchor="middle">{len(d["langs"])}</text>'
-             f'<text x="{cx}" y="{cy + 22}" {FONT} font-size="10" fill="#a9adc6" text-anchor="middle">languages</text>')
+    o.append(f'<text x="{cx}" y="{cy + 6}" {FONT} font-size="17" font-weight="800" fill="#fff" text-anchor="middle">{len(d["groups"])}</text>'
+             f'<text x="{cx}" y="{cy + 22}" {FONT} font-size="10" fill="#a9adc6" text-anchor="middle">levels</text>')
 
-    o.append(f'<text x="44" y="{H - 28}" {MONO} font-size="11" fill="#6d7190">one building per day · taller = more contributions · updated {dt.date.today():%d %b %Y}</text>')
+    o.append(f'<text x="44" y="{H - 28}" {MONO} font-size="11" fill="#6d7190">simulated calendar · one building per day · updated {dt.date.today():%d %b %Y}</text>')
     o.append("</svg>")
     return "".join(o)
 
-
-if __name__ == "__main__":
-    args = sys.argv[1:]
-    if "--accent" in args:
-        i = args.index("--accent")
-        ACCENT = args[i + 1]
-        del args[i:i + 2]
-    login, out = args[0], args[1]
-    token = os.environ.get("GITHUB_TOKEN")
-    if not token:
-        raise SystemExit("Set GITHUB_TOKEN")
-    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    with open(out, "w") as f:
-        f.write(render(fetch(login, token)))
-    print(f"wrote {out}")
 

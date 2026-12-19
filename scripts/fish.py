@@ -1,17 +1,8 @@
 # Adapted from Yadavbalbir's GitHub Profile Alive. See scripts/CREDIT.md.
-"""Draws profile/fish.svg: a fish tank built from the last 12 months of the contribution graph.
-Every day with contributions stays as it is. The fish swims only through the empty days and eats
-a small food dot in each one, then the food comes back and it loops.
-Real data from the GitHub GraphQL API. Standard library only.
-
-Usage: GITHUB_TOKEN=... python3 scripts/fish.py <github-user> <output.svg> [--accent "#d7ff3c"]
-"""
+"""Animated fish tank for the simulated calendar."""
 import math
-import os
-import sys
 from collections import deque
-
-from city import fetch, level
+from city import level
 
 P, S = 15, 12            # cell pitch, cell size
 GX, GY = 34, 62          # grid origin inside the panel
@@ -145,7 +136,7 @@ def render(weeks, total):
         eaten.setdefault(e, at[i + 1] / SPEED / T)
     back = (move + .4) / T
 
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Fish tank: a fish swims through the empty days of the contribution graph and eats the food in them.">',
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Simulated fish tank: a fish swims through the empty days of the contribution graph and eats the food in them.">',
          '<defs><linearGradient id="tank" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#121a46"/><stop offset=".6" stop-color="#0a1230"/><stop offset="1" stop-color="#05141c"/></linearGradient>'
          '<linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe8ff" stop-opacity=".09"/><stop offset="1" stop-color="#9fe8ff" stop-opacity="0"/></linearGradient>'
          '<linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient>'
@@ -177,28 +168,11 @@ def render(weeks, total):
                  f'<animateMotion {motion}/></circle>')
     o.append(f'<g><g transform="scale({SCALE})">{fish_shape()}</g><animateMotion {motion}/></g>')
 
-    o.append(f'<text x="{GX}" y="36" {MONO} font-size="14" font-weight="600" fill="{ACCENT}">~/fish-tank</text>')
-    o.append(f'<text x="{W - GX}" y="36" {MONO} font-size="12" fill="#8f9bc4" text-anchor="end">the fish only eats empty days. the commits stay.</text>')
-    o.append(f'<text x="{GX}" y="{H - 18}" {MONO} font-size="12" fill="#8f9bc4">{active} active days · {total:,} contributions · {len(empty)} empty days of fish food</text>')
+    o.append(f'<text x="{GX}" y="36" {MONO} font-size="14" font-weight="600" fill="{ACCENT}">~/fish-tank · SIMULATED ACTIVITY</text>')
+    o.append(f'<text x="{W - GX}" y="36" {MONO} font-size="12" fill="#8f9bc4" text-anchor="end">the fish collects food on empty days.</text>')
+    o.append(f'<text x="{GX}" y="{H - 18}" {MONO} font-size="12" fill="#8f9bc4">{active} active days · {total:,} simulated contributions · {len(empty)} empty days of fish food</text>')
     o.append(f'<text x="{W - GX}" y="{H - 18}" {MONO} font-size="12" fill="#5d6890" text-anchor="end">refilled daily</text>')
     o.append(f'</g><rect x=".75" y=".75" width="{W - 1.5}" height="{H - 1.5}" rx="18" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="1.5"/></svg>')
     return "".join(o)
 
-
-if __name__ == "__main__":
-    args = sys.argv[1:]
-    if "--accent" in args:
-        i = args.index("--accent")
-        ACCENT = args[i + 1]
-        CELLS[:] = palette(ACCENT)
-        del args[i:i + 2]
-    login, out = args[0], args[1]
-    token = os.environ.get("GITHUB_TOKEN")
-    if not token:
-        raise SystemExit("Set GITHUB_TOKEN")
-    data = fetch(login, token)
-    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    with open(out, "w") as f:
-        f.write(render(data["weeks"], data["total"]))
-    print(f"wrote {out}")
 
