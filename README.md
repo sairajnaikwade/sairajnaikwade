@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img width="100%" src="profile/stack.svg" alt="Frontend — React, JavaScript, HTML, CSS · Backend — Python, FastAPI, Flask, Java · Data &amp; tools — PostgreSQL, SQL, Redis, Docker">
+  <img width="100%" src="profile/technologies.svg" alt="Frontend — React, JavaScript, HTML, CSS · Backend — Python, FastAPI, Flask, Java · Data &amp; tools — PostgreSQL, SQL, Redis, Docker">
 </p>
 
 <!-- activity -->
