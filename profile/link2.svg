@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 74" width="320" height="74">
+<defs>
+<radialGradient id="bg" cx="95%" cy="10%" r="100%"><stop stop-color="#b4a0ff" stop-opacity=".15"/><stop offset="1" stop-color="#10192e" stop-opacity=".2"/></radialGradient>
+<pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#a6bcd7" opacity=".13"/></pattern>
+<clipPath id="mask"><rect width="320" height="74" rx="20"/></clipPath>
+<style>.float{animation:lift 5s ease-in-out infinite alternate}.flow{animation:dash 6s linear infinite}@keyframes dash{to{stroke-dashoffset:-120}}@keyframes lift{to{transform:translateY(-12px)}}.point{animation:blink 3s ease-in-out infinite alternate}@keyframes rotate{to{transform:rotate(360deg)}}@keyframes blink{to{opacity:.28}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></defs>
+<g clip-path="url(#mask)"><rect width="100%" height="100%" fill="#0c0c18"/><rect width="100%" height="100%" fill="url(#bg)"/><text x="26" y="46" fill="#f3f7ff" font-size="25" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="700">Repositories</text><path d="M272 45l17 -17m-15 0h15v15" stroke="#b4a0ff" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+<rect x="1" y="1" width="318" height="72" rx="19" fill="none" stroke="#333347"/></svg>
