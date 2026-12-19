@@ -6,7 +6,7 @@ import math
 ACCENT = "#55f4cf"
 
 def level(cnt):
-    return 0 if cnt == 0 else 1 if cnt < 10 else 2 if cnt < 20 else 3 if cnt < 35 else 4
+    return 0 if cnt == 0 else 1 if cnt < 3 else 2 if cnt < 5 else 3 if cnt < 9 else 4
 
 
 FONT = 'font-family="Segoe UI,Helvetica,Arial,sans-serif"'
@@ -37,7 +37,7 @@ def render(d):
     weeks = d["weeks"]
     n = len(weeks)
     wx, wy, dx, dy = 11.2, 6.5, -11.2, 6.5  # one week step, one weekday step (isometric)
-    ox, oy, HMAX = 236, 238, 118
+    ox, oy, HMAX = 236, 238, 94
     mx = max(c["contributionCount"] for w in weeks for c in w["contributionDays"]) or 1
     cells = [(c, day["weekday"], day["contributionCount"], day["date"]) for c, w in enumerate(weeks) for day in w["contributionDays"]]
     cells.sort(key=lambda e: (e[0] + e[1], e[0]))
@@ -67,7 +67,7 @@ def render(d):
     LOOP, RIPPLE_START = 5.0, 4.2
     peak_xy = None
     for c, r, cnt, date in cells:
-        h = 2.0 if cnt == 0 else 7 + (HMAX - 7) * (cnt / mx) ** .6
+        h = 2.0 if cnt == 0 else 7 + (HMAX - 7) * (cnt / mx) ** .78
         lift = 9 if cnt == 0 else 26
         hue = (110 - c / max(n - 1, 1) * 260) % 360
         lt = 16 if cnt == 0 else 40 + 6 * level(cnt)
