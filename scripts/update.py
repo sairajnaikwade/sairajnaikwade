@@ -1,6 +1,5 @@
-"""Refresh both panels from a single simulated calendar."""
-from datetime import date
-from demo import generate
+"""Refresh both panels from a single GitHub contribution calendar."""
+import os
 from pathlib import Path
 from xml.etree import ElementTree
 import city
@@ -10,8 +9,8 @@ def update(data):
     city.ACCENT = fish.ACCENT = "#55f4cf"
     fish.CELLS[:] = fish.palette(fish.ACCENT)
     panels = {
-        "city-3d": (city.render(data), "Simulated activity city. Each building represents a day and its height shows contributions."),
-        "fish": (fish.render(data["weeks"], data["total"]), "Simulated activity tank. A fish picks up food on days without contributions.")
+        "city-3d": (city.render(data), "My past year on GitHub. Each building represents a day and its height shows contributions."),
+        "fish": (fish.render(data["weeks"], data["total"]), "A fish picks up food on days without contributions.")
     }
     lines = []
     Path("profile").mkdir(exist_ok=True)
@@ -27,4 +26,4 @@ def update(data):
     readme.write_text(before + start + "\n" + "\n\n".join(lines) + "\n" + end + after)
 
 if __name__ == "__main__":
-    update(generate(date.today()))
+    update(city.fetch("sairajnaikwade", os.environ["GITHUB_TOKEN"]))
