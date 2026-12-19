@@ -1,5 +1,6 @@
 """Refresh both panels from a single GitHub contribution calendar."""
 import os
+from hashlib import sha256
 from pathlib import Path
 from xml.etree import ElementTree
 import city
@@ -13,11 +14,17 @@ def update(data):
         "fish": (fish.render(data["weeks"], data["total"]), "A fish picks up food on days without contributions.")
     }
     lines = []
-    Path("profile").mkdir(exist_ok=True)
+    folder = Path("profile/activity")
+    folder.mkdir(parents=True, exist_ok=True)
     for key, (svg, label) in panels.items():
         ElementTree.fromstring(svg)
-        path = Path("profile", key + ".svg")
+        version = sha256(svg.encode("utf-8")).hexdigest()[:12]
+        path = folder / f"{key}-{version}.svg"
         path.write_text(svg, encoding="utf-8")
+        for old in folder.glob(f"{key}-????????????.svg"):
+            if old != path:
+                old.unlink()
+        Path("profile", key + ".svg").unlink(missing_ok=True)
         lines.append(f'<p align="center"><img width="100%" src="{path}" alt="{label}"></p>')
     readme = Path("README.md")
     start, end = "<!-- activity -->", "<!-- /activity -->"
@@ -27,3 +34,4 @@ def update(data):
 
 if __name__ == "__main__":
     update(city.fetch("sairajnaikwade", os.environ["GITHUB_TOKEN"]))
+
