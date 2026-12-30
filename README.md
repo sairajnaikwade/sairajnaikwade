@@ -28,9 +28,9 @@
 </p>
 
 <!-- activity -->
-<p align="center"><img width="100%" src="profile/activity/city-3d-679d6cfca57f.svg" alt="My past year on GitHub. Each building represents a day and its height shows contributions."></p>
+<p align="center"><img width="100%" src="profile/activity/city-3d-07d996058a00.svg" alt="My past year on GitHub. Each building represents a day and its height shows contributions."></p>
 
-<p align="center"><img width="100%" src="profile/activity/fish-b3d6d86348d4.svg" alt="A fish picks up food on days without contributions."></p>
+<p align="center"><img width="100%" src="profile/activity/fish-139a26a5be82.svg" alt="A fish picks up food on days without contributions."></p>
 <!-- /activity -->
 
 <p align="center"><sub>Profile design · Sairaj Naikwade</sub></p>
